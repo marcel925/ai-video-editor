@@ -10,6 +10,23 @@ sub-agents for pieces that need this session's context, and separate sessions fo
 one worktree per piece. Say in the first reply who runs each piece. The memory gate in "Room on the
 machine" still applies to every launch.
 
+**Device capture runs on a light model.** For scripted app footage, use the eligible Codex account
+with the most weekly headroom to run `codex exec -m gpt-6-luna -c model_reasoning_effort=medium`.
+Select the account with `CODEX_HOME=~/.codex<N>`. Fall back to Claude Sonnet low (`claude -p --model sonnet --effort low`). Give each worker one
+device and a short shot list with named output files. Say “do not end your turn until every listed file exists.”
+Include sign-in steps for a fresh simulator,
+any reusable throwaway credentials, and the required appearance. A fresh iOS simulator starts in
+light mode. For dark shots, run `xcrun simctl ui <UDID> appearance dark`. A Codex worker waits in
+the foreground for a queued device lease.
+
+On iOS, Claude uses the `ios-simulator` MCP with the simulator's UDID. Codex, or Claude without the
+MCP, uses `idb ui describe-all`, `tap`, `swipe` and `text` with `--udid <UDID>` and saves stills with
+`xcrun simctl io <UDID> screenshot <file>`. If `xcrun simctl privacy grant` returns
+`Operation not permitted`, accept the native prompt on screen. Use `adb -s <serial>` for Android.
+The worker checks the shots and returns files and notes. The parent opens every file before
+accepting that visual check. The parent or a stronger model selects and rates the shots, makes
+fixes, and owns the framing and editorial decisions.
+
 ## This repo is public
 
 Everything pushed here is public. Show the owner each change and push only when they say so. Some editing
