@@ -10,6 +10,15 @@ sub-agents for pieces that need this session's context, and separate sessions fo
 one worktree per piece. Say in the first reply who runs each piece. The memory gate in "Room on the
 machine" still applies to every launch.
 
+**Device capture runs on a light model.** Give the worker a written shot list for tapping, swiping,
+navigating and taking screenshots. It gives each frame a quick look. Use the Codex account with the
+most weekly headroom: `CODEX_HOME=~/.codex<N> codex exec -m gpt-6-luna -c model_reasoning_effort=medium ...`.
+If no Codex account fits, use Claude Sonnet (`--model sonnet --effort low`). On iOS, use the `idb ui`
+commands `describe-all`, `tap`, `swipe` and `text` with `--udid <UDID>`. The `ios-simulator` MCP wraps
+that CLI. Save frames with `xcrun simctl io <UDID> screenshot <file>`. On Android, use `adb`. The worker
+returns files and notes. The parent or a stronger model picks and rates the shots, calls pass or
+fail, makes fixes and framing decisions, and handles any store push.
+
 ## This repo is public
 
 Everything pushed here is public. Show the owner each change and push only when they say so. Some editing
