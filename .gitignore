@@ -27,6 +27,7 @@ resume-session.sh
 *.MP4
 !tools/*.mts
 !.claude/hooks/*.mts
+!skills/*/scripts/*.mts
 
 # Extracted and intermediate audio
 *.wav
