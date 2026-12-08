@@ -49,6 +49,13 @@ and change the tools so every future edit catches or prevents that defect class,
 required step in the skill. Don't silently change a video the owner already approved: report the finding
 and ask.
 
+## Prefer the automated path
+
+**Prefer the automated, agentic path over a manual one.** When a step can run through a script, an API
+or this repo's tools, run it that way, and add the missing tool rather than handing the owner clicks in a
+console or editor. A manual step is the last resort. The owner does only what no API can, such as a
+sign-in or an approval, and whatever they hand back (a link, a key path) goes in through the tools.
+
 ## Room on the machine
 
 On a Mac, before launching a sub-agent, a render, a transcription or a simulator, read
