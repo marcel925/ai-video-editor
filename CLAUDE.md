@@ -84,8 +84,11 @@ server, another session's too, scoring 5/10 or below, never a session, app, Dock
 Signal: [`machine-memory-reclaim`](skills/machine-memory-reclaim/SKILL.md). Hold only if there is still no room.
 
 **Stop each process you started the moment your next steps stop needing it, mid-task too**, not only at
-the end: background shells, monitors, sub-agents, dev servers, devices. Name any you keep and why in the
-final reply; never stop another session's by hand ([`machine-memory-reclaim`](skills/machine-memory-reclaim/SKILL.md#your-own-session)).
+the end: background shells, monitors, sub-agents, headless CLI sessions (`claude -p`, `codex exec`), dev
+servers, devices. Save the result first. A session that launched others ends them, then itself, once nothing
+is left to do. Name any you keep and why in the final reply; never stop another session's by hand, or one
+whose owner you cannot tell ([`machine-memory-reclaim`](skills/machine-memory-reclaim/SKILL.md#your-own-session)).
+A session a person opened is theirs to close: tell them it can be closed.
 
 **Decide at task start whether it can run unattended in the cloud** (an `Agent` with
 `isolation: "remote"`). Only a change to code or docs qualifies, and only when proving it needs no video
