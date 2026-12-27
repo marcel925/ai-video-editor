@@ -17,41 +17,52 @@ lock_updates() {
 }
 
 stage_install() (
-  local dir="$1" stage
-  stage=$(mktemp -d "$(git rev-parse --git-path "editor-${dir##*/}.XXXXXXXX")") || exit 2
-  cp "$dir/package.json" "$dir/package-lock.json" "$stage/" || exit 2
-  if ! (cd "$stage" && npm ci --offline --no-fund --no-audit) || [ ! -d "$stage/node_modules" ]; then
-    echo "update: offline install failed for $dir. Current packages are unchanged." >&2
-    exit 2
+  local dir="$1" stage mode="${install_mode:---offline}"
+  stage=$(mktemp -d "$(git rev-parse --git-path "editor-${dir##*/}.XXXXXXXX")") || exit 1
+  trap 'if [ ! -e "$stage/previous" ]; then rm -rf "$stage"; fi' EXIT
+  cp "$dir/package.json" "$dir/package-lock.json" "$stage/" || exit 1
+  if ! (cd "$stage" && npm ci "$mode" --no-fund --no-audit) || [ ! -d "$stage/node_modules" ]; then
+    echo "update: ${mode#--} install failed for $dir. You can keep editing with the current packages." >&2
+    echo "When online, run bash tools/update.sh --online from $PWD to download missing packages." >&2
+    exit 1
   fi
-  mv "$dir/node_modules" "$stage/previous" || exit 2
+  if ! cmp -s "$stage/package.json" "$dir/package.json" ||
+     ! cmp -s "$stage/package-lock.json" "$dir/package-lock.json"; then
+    echo "update: package files changed during install in $dir. Run the update again." >&2
+    exit 1
+  fi
+  mv "$dir/node_modules" "$stage/previous" || exit 1
   if ! mv "$stage/node_modules" "$dir/node_modules"; then
     mv "$stage/previous" "$dir/node_modules" || echo "update: recover packages from $stage/previous" >&2
-    exit 2
+    exit 1
   fi
   echo "update: refreshed $dir. Previous packages are in $stage/previous"
 )
 
 refresh_locks() {
-  local before="$1" dir pending
+  local before="$1" dir pending baseline
   local dirs=(motion hyperframes)
   for dir in "${dirs[@]}"; do
-    [ -f "$dir/package-lock.json" ] || continue
-    # Setup installs only the selected graphics engine. Leave the other one alone.
-    [ -d "$dir/node_modules" ] || continue
-    pending=$(git rev-parse --git-path "editor-${dir##*/}-install.pending") || return 2
-    if ! git diff --quiet "$before" HEAD -- "$dir/package-lock.json" "$dir/package.json"; then
-      printf '%s\n' pending > "$pending" || return 2
+    pending=$(git rev-parse --git-path "editor-${dir##*/}-install.pending") || return 1
+    # Keep the original revision across failures so a reversal needs no install.
+    if [ -s "$pending" ]; then
+      baseline=$(cat "$pending") || continue
+      if [ "$baseline" != pending ] && git diff --quiet "$baseline" HEAD -- "$dir/package.json" "$dir/package-lock.json"; then
+        : > "$pending"
+        continue
+      fi
+    else
+      [ -d "$dir/node_modules" ] && [ -f "$dir/package-lock.json" ] || continue
+      git diff --quiet "$before" HEAD -- "$dir/package.json" "$dir/package-lock.json" && continue
+      printf '%s\n' "$before" > "$pending" || continue
     fi
-  done
-  for dir in "${dirs[@]}"; do
-    pending=$(git rev-parse --git-path "editor-${dir##*/}-install.pending") || return 2
-    [ -s "$pending" ] || continue
-    if [ -L "$dir/node_modules" ] || ! git diff --quiet HEAD -- "$dir/package.json" "$dir/package-lock.json"; then
-      echo "update: check local edits or linked packages in $dir before installing" >&2
-      return 2
+    if [ ! -d "$dir/node_modules" ] || [ -L "$dir/node_modules" ] ||
+       [ ! -f "$dir/package-lock.json" ] || [ ! -f "$dir/package.json" ] ||
+       ! git diff --quiet HEAD -- "$dir/package.json" "$dir/package-lock.json" ||
+       ! git diff --cached --quiet HEAD -- "$dir/package.json" "$dir/package-lock.json"; then
+      echo "update: skipped $dir. Check local edits and installed packages before retrying." >&2
+      continue
     fi
-    stage_install "$dir" || return 2
-    : > "$pending" || return 2
+    if stage_install "$dir"; then : > "$pending"; fi
   done
 }

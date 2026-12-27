@@ -41,7 +41,8 @@ wait "$two"
 echo next > ../upstream/motion/package-lock.json
 git -C ../upstream commit -qam motion
 touch motion/node_modules/old
-if FAIL_INSTALL=1 bash tools/update.sh; then exit 1; fi
+FAIL_INSTALL=1 bash tools/update.sh 2>warning
+grep -q "offline install failed" warning
 [ -f motion/node_modules/old ] && [ ! -f motion/node_modules/new ] || exit 1
 bash tools/update.sh
 [ -f motion/node_modules/new ]
