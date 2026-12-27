@@ -11,7 +11,7 @@
 #   uncommitted edits. Refuses, exit 2, when an incoming commit touches a file
 #   that also has local edits, or local and remote have diverged: then the
 #   user decides (commit, stash or merge) - never discard their changes.
-# - Re-installs the motion packages when motion/package*.json changed, and
+# - Refreshes installed engines offline after a manifest or lockfile change and
 #   says to re-run tools/setup.sh when setup.sh changed.
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -20,6 +20,9 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "update: not a git clone (plugin install) - update with /plugin, skipping"
   exit 0
 fi
+source tools/refresh-locks.sh || exit 2
+lock_updates tools/update.sh "$@"
+refresh_locks HEAD || exit 2
 if ! git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
   echo "update: branch $(git branch --show-current) has no upstream - skipping"
   exit 0
@@ -50,6 +53,7 @@ if [ -n "$clash" ]; then
   exit 2
 fi
 
+before=$(git rev-parse HEAD) || exit 2
 if ! git pull --ff-only --autostash --quiet; then
   echo "update: git pull failed - see above"
   exit 2
@@ -57,10 +61,7 @@ fi
 echo "update: pulled $behind commit(s):"
 git log --oneline "HEAD~$behind..HEAD" | sed 's/^/  /'
 
-if echo "$incoming" | grep -q '^motion/package'; then
-  echo "update: motion packages changed - installing"
-  (cd motion && npm install --silent) || echo "update: npm install failed - run it in motion/"
-fi
+refresh_locks "$before" || exit 2
 if echo "$incoming" | grep -q '^tools/setup.sh'; then
   echo "update: tools/setup.sh changed - re-run it before rendering"
 fi
