@@ -104,6 +104,9 @@ With no room, **free what is idle, then re-check** (owner, 2026-11-18, 2026-11-2
 server, another session's too, scoring 5/10 or below, never a session, app, Docker or running job.
 Signal: [`machine-memory-reclaim`](skills/machine-memory-reclaim/SKILL.md). Hold only if there is still no room.
 
+**Low on disk, free it without asking** (owner, 2026-12-28), with your disk clean-up tool: rebuildable caches,
+idle simulators and finished worktrees only, never footage, unpushed work or anything another session uses.
+
 **Stop each process you started the moment your next steps stop needing it, mid-task too**, not only at
 the end: background shells, monitors, sub-agents, headless CLI sessions (`claude -p`, `codex exec`), dev
 servers, devices. Save the result first. A session that launched others ends them, then itself, once nothing
