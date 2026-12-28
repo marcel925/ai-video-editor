@@ -49,6 +49,27 @@ and change the tools so every future edit catches or prevents that defect class,
 required step in the skill. Don't silently change a video the owner already approved: report the finding
 and ask.
 
+## Let a type ask for what you would forget
+
+When a change only works if someone remembers a matching entry elsewhere (a new motion component,
+engine, caption style or platform), make the tooling demand it. A type comes before a test, and a test
+before a sentence in these docs. A component's name, for example, is typed by hand in
+`COMPS` in `tools/motion.py`, in `motion/src/Root.tsx` and in `hyperframes/src/entry.tsx`, and no check
+fails when one of them misses it.
+
+- **Python (`tools/`)**: type every signature. A record with known fields is a `@dataclass`, not a bare
+  `dict`, and a closed set of names is an `Enum` or a `Literal`, not `str`. Nothing type-checks the
+  Python here, so a table over such a set also compares its keys with the set when the tool loads and
+  stops with `die()`, and a `match` over it ends in `assert_never`.
+- **TypeScript**: `strict` stays on in `motion/`. One `as const` list is the source of a union, and a table
+  over it is a full `Record` or `satisfies Record<...>`, never a partial one with a silent fallback.
+  States with different fields are a discriminated union, and a `switch` over one ends in a `never` check.
+  No new `any`, no cast to silence an error, no `@ts-ignore` without a reason.
+- **Outside data** (ffprobe output, an API response, a project's JSON or YAML) is checked where it is
+  read, and is `unknown` in TypeScript until then. The code behind gets the typed value.
+
+Do this in the change you are already making. It is no reason to refactor the rest.
+
 ## Prefer the automated path
 
 **Prefer the automated, agentic path over a manual one.** When a step can run through a script, an API
